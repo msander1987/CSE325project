@@ -1,0 +1,626 @@
+@page "/trivia"
+@rendermode InteractiveServer
+
+@using Microsoft.AspNetCore.Authorization
+@using Microsoft.AspNetCore.Identity
+@using Microsoft.EntityFrameworkCore
+@using Peret.Data
+@using Peret.Models
+@using Peret.Services
+@attribute [Authorize]
+@implements IAsyncDisposable
+@inject TriviaService TriviaService
+@inject ScriptureService ScriptureService
+@inject ApplicationDbContext Db
+@inject UserManager<ApplicationUser> UserManager
+@inject AuthenticationStateProvider AuthStateProvider
+@inject IJSRuntime JS
+
+<PageTitle>Peret - Trivia</PageTitle>
+
+<div class="container py-4" style="max-width: 820px;">
+    @if (_stage == GameStage.ModeSelection)
+    {
+        <div class="text-center mb-4">
+            <h2 class="fw-bold" style="color: var(--peret-navy);">Scripture Trivia Arena</h2>
+            <p class="text-muted">Select a game mode to practice solo.</p>
+        </div>
+
+        <div class="row g-4">
+            <div class="col-md-6">
+                <div class="card h-100 shadow-sm border-0" style="background-color: var(--peret-ivory);">
+                    <div class="card-body d-flex flex-column justify-content-between p-4">
+                        <div>
+                            <span class="badge mb-2" style="background-color: var(--peret-navy);">Global Index 1–239</span>
+                            <h4 class="fw-bold" style="color: var(--peret-navy);">Chapter Quest</h4>
+                            <p class="text-muted small">
+                                Read a passage and pinpoint its book and chapter. Closer chapter guesses award more points.
+                            </p>
+                        </div>
+                        <button class="btn w-100 fw-semibold mt-3"
+                                style="background-color: var(--peret-gold); color: var(--peret-navy);"
+                                @onclick="() => SelectMode(GameMode.ChapterQuest)">
+                            Play Chapter Quest
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-6">
+                <div class="card h-100 shadow-sm border-0" style="background-color: var(--peret-ivory);">
+                    <div class="card-body d-flex flex-column justify-content-between p-4">
+                        <div>
+                            <span class="badge mb-2" style="background-color: var(--peret-navy);">Personal Study Bank</span>
+                            <h4 class="fw-bold" style="color: var(--peret-navy);">Scripture Quiz</h4>
+                            <p class="text-muted small">
+                                Answer multiple-choice questions created during your study campaigns with campaign and timeframe filters.
+                            </p>
+                        </div>
+                        <button class="btn w-100 fw-semibold mt-3"
+                                style="background-color: var(--peret-navy); color: white;"
+                                @onclick="() => SelectMode(GameMode.ScriptureQuiz)">
+                            Play Scripture Quiz
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    }
+    else if (_stage == GameStage.Setup)
+    {
+        <div class="card shadow-sm border-0 p-4" style="background-color: var(--peret-ivory);">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h4 class="fw-bold mb-0" style="color: var(--peret-navy);">
+                    @(_selectedMode == GameMode.ChapterQuest ? "Chapter Quest Setup" : "Scripture Quiz Setup")
+                </h4>
+                <button class="btn btn-sm btn-outline-secondary" @onclick="BackToModes">Change Mode</button>
+            </div>
+
+            @if (!string.IsNullOrEmpty(_setupError))
+            {
+                <div class="alert alert-warning py-2">@_setupError</div>
+            }
+
+            <div class="mb-3">
+                <label class="form-label fw-semibold">Player or Team Name</label>
+                <input type="text" class="form-control" @bind="_playerName" placeholder="Enter your player or team name" maxlength="60" />
+            </div>
+
+            @if (_selectedMode == GameMode.ChapterQuest)
+            {
+                <div class="mb-3">
+                    <label class="form-label fw-semibold">Difficulty Level</label>
+                    <select class="form-select" @bind="_questDifficulty">
+                        <option value="@QuestDifficulty.Easy">Easy (First 6 verses)</option>
+                        <option value="@QuestDifficulty.Medium">Medium (First 3 verses)</option>
+                        <option value="@QuestDifficulty.Hard">Hard (Single random verse)</option>
+                    </select>
+                </div>
+            }
+            else
+            {
+                <div class="mb-3">
+                    <label class="form-label fw-semibold">Campaign Scope</label>
+                    <select class="form-select" @bind="_onlyCurrentCampaign">
+                        <option value="true">Current Campaign Only (#@_currentCampaignNumber)</option>
+                        <option value="false">All Campaigns</option>
+                    </select>
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label fw-semibold">Study Filter</label>
+                    <select class="form-select" @bind="_timeframeFilter">
+                        <option value="progress">From Start to Current Reading Progress</option>
+                        <option value="week">Last 7 Days (Week)</option>
+                        <option value="month">Last 30 Days (Month)</option>
+                        <option value="book">Specific Book</option>
+                        <option value="all">All Matching Questions</option>
+                    </select>
+                </div>
+
+                @if (_timeframeFilter == "book")
+                {
+                    <div class="mb-3">
+                        <label class="form-label fw-semibold">Select Book</label>
+                        <select class="form-select" @bind="_selectedFilterBook">
+                            @foreach (var b in _bookNames)
+                            {
+                                <option value="@b">@b</option>
+                            }
+                        </select>
+                    </div>
+                }
+            }
+
+            <div class="mb-4">
+                <label class="form-label fw-semibold">Number of Questions</label>
+                <select class="form-select" @bind="_questionCount">
+                    <option value="5">5 Questions</option>
+                    <option value="10">10 Questions</option>
+                    <option value="15">15 Questions</option>
+                </select>
+            </div>
+
+            <div class="alert alert-light border small mb-3">
+                <strong>Fair Play Rule:</strong> You have <strong>@_secondsLeft seconds</strong> per question. Leaving or switching this screen forfeits the active question (0 pts).
+            </div>
+
+            <button class="btn btn-lg w-100 fw-bold"
+                    style="background-color: var(--peret-gold); color: var(--peret-navy);"
+                    @onclick="StartSoloGameAsync">
+                Start Solo Game
+            </button>
+        </div>
+    }
+    else if (_stage == GameStage.Playing)
+    {
+        <div class="card shadow-sm border-0 p-4">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <span class="fw-semibold" style="color: var(--peret-navy);">
+                    @_playerName &bull; Question @(_currentIndex + 1) of @_totalRounds
+                </span>
+                <span class="badge fs-6 @(_secondsLeft <= 15 ? "bg-danger" : "bg-dark")">
+                    @_secondsLeft s
+                </span>
+                <span class="fw-bold" style="color: var(--peret-navy);">Score: @_score</span>
+            </div>
+
+            <div class="progress mb-4" style="height: 6px;">
+                <div class="progress-bar @(_secondsLeft <= 15 ? "bg-danger" : "bg-warning")"
+                     style="width: @((_secondsLeft / 60.0) * 100)%;"></div>
+            </div>
+
+            @if (_cheatWarningTriggered)
+            {
+                <div class="alert alert-danger border-2">
+                    <h5 class="fw-bold mb-1">Screen Exit Detected!</h5>
+                    <p class="mb-0">You left the game screen during an active question. To keep the game fair, this question was forfeited (0 pts).</p>
+                </div>
+            }
+            else if (_selectedMode == GameMode.ChapterQuest && _currentQuest != null)
+            {
+                <div class="p-3 rounded mb-4" style="background-color: var(--peret-ivory); white-space: pre-line; font-family: Georgia, serif;">
+                    @_currentQuest.DisplayText
+                </div>
+
+                @if (!_roundAnswered)
+                {
+                    <div class="row g-2 mb-3">
+                        <div class="col-md-7">
+                            <label class="form-label small fw-semibold">Book</label>
+                            <select class="form-select" value="@_guessedBook" @onchange="OnGuessedBookChanged">
+                                @foreach (var b in _bookNames)
+                                {
+                                    <option value="@b">@b</option>
+                                }
+                            </select>
+                        </div>
+                        <div class="col-md-5">
+                            <label class="form-label small fw-semibold">Chapter</label>
+                            <select class="form-select" @bind="_guessedChapter">
+                                @foreach (var ch in _guessedBookChapters)
+                                {
+                                    <option value="@ch">Chapter @ch</option>
+                                }
+                            </select>
+                        </div>
+                    </div>
+
+                    <button class="btn w-100 fw-bold"
+                            style="background-color: var(--peret-navy); color: white;"
+                            @onclick="SubmitChapterQuestGuessAsync">
+                        Submit Guess
+                    </button>
+                }
+            }
+            else if (_selectedMode == GameMode.ScriptureQuiz && _currentQuizQuestion != null)
+            {
+                <h5 class="fw-bold mb-3" style="color: var(--peret-navy);">@_currentQuizQuestion.QuestionText</h5>
+
+                <div class="d-grid gap-2 mb-3">
+                    @foreach (var choice in _currentShuffledChoices)
+                    {
+                        <button class="btn text-start p-3 border @GetChoiceButtonClass(choice)"
+                                disabled="@_roundAnswered"
+                                @onclick="() => SubmitQuizAnswerAsync(choice)">
+                            @choice
+                        </button>
+                    }
+                </div>
+            }
+
+            @if (_roundAnswered)
+            {
+                <div class="alert @(_lastRoundPoints > 0 ? "alert-success" : "alert-secondary") mt-3">
+                    <div class="fw-bold">@_roundFeedbackTitle (+@_lastRoundPoints pts)</div>
+                    <div class="small">@_roundFeedbackDetail</div>
+                </div>
+
+                <button class="btn w-100 fw-bold mt-2"
+                        style="background-color: var(--peret-gold); color: var(--peret-navy);"
+                        @onclick="NextRoundAsync">
+                    @(_currentIndex + 1 < _totalRounds ? "Next Question" : "See Final Results")
+                </button>
+            }
+        </div>
+    }
+    else if (_stage == GameStage.Summary)
+    {
+        <div class="card shadow-sm border-0 p-4 text-center" style="background-color: var(--peret-ivory);">
+            <h3 class="fw-bold" style="color: var(--peret-navy);">Game Complete!</h3>
+            <p class="text-muted mb-1">Player / Team: <strong>@_playerName</strong></p>
+            <div class="display-4 fw-bold my-3" style="color: var(--peret-navy);">@_score pts</div>
+            <p class="small text-muted">Across @_totalRounds questions</p>
+
+            <div class="d-flex justify-content-center gap-2 mt-3">
+                <button class="btn fw-semibold"
+                        style="background-color: var(--peret-gold); color: var(--peret-navy);"
+                        @onclick="PlayAgain">
+                    Play Again
+                </button>
+                <button class="btn btn-outline-secondary" @onclick="BackToModes">
+                    Back to Modes
+                </button>
+            </div>
+        </div>
+    }
+</div>
+
+@code {
+    private enum GameStage { ModeSelection, Setup, Playing, Summary }
+
+    private GameStage _stage = GameStage.ModeSelection;
+    private GameMode _selectedMode;
+    private string _userId = string.Empty;
+    private string _playerName = string.Empty;
+    private string _setupError = string.Empty;
+
+    // Setup configuration fields
+    private QuestDifficulty _questDifficulty = QuestDifficulty.Medium;
+    private bool _onlyCurrentCampaign = true;
+    private int? _currentCampaignNumber = 1;
+    private int _currentGlobalProgressIndex = 239;
+    private string _timeframeFilter = "progress";
+    private string _selectedFilterBook = "1 Nephi";
+    private int _questionCount = 5;
+
+    private List<string> _bookNames = new();
+    private List<int> _guessedBookChapters = new();
+
+    // Active round state
+    private List<ChapterQuestPrompt> _questRounds = new();
+    private List<QuizQuestion> _quizRounds = new();
+    private List<string> _currentShuffledChoices = new();
+    private int _currentIndex;
+    private int _totalRounds;
+    private int _score;
+    private int _secondsLeft = 60;
+    private bool _roundAnswered;
+    private bool _cheatWarningTriggered;
+    private int _lastRoundPoints;
+    private string _roundFeedbackTitle = string.Empty;
+    private string _roundFeedbackDetail = string.Empty;
+
+    // Chapter Quest guess state
+    private string _guessedBook = "1 Nephi";
+    private int _guessedChapter = 1;
+
+    // Scripture Quiz selected answer
+    private string _selectedChoice = string.Empty;
+
+    private readonly Random _random = new();
+    private CancellationTokenSource? _timerCts;
+    private DotNetObjectReference<Trivia>? _dotNetRef;
+
+    private ChapterQuestPrompt? _currentQuest =>
+        _selectedMode == GameMode.ChapterQuest && _currentIndex < _questRounds.Count
+            ? _questRounds[_currentIndex]
+            : null;
+
+    private QuizQuestion? _currentQuizQuestion =>
+        _selectedMode == GameMode.ScriptureQuiz && _currentIndex < _quizRounds.Count
+            ? _quizRounds[_currentIndex]
+            : null;
+
+    protected override async Task OnInitializedAsync()
+    {
+        var authState = await AuthStateProvider.GetAuthenticationStateAsync();
+        var user = await UserManager.GetUserAsync(authState.User);
+        if (user != null)
+        {
+            _userId = user.Id;
+            _playerName = user.UserName?.Split('@')[0] ?? "Player 1";
+
+            // Load active campaign and last reading position from UserCampaigns
+            var campaign = await Db.UserCampaigns
+                .AsNoTracking()
+                .FirstOrDefaultAsync(c => c.UserId == _userId);
+
+            if (campaign != null)
+            {
+                _currentCampaignNumber = campaign.CurrentCampaign;
+
+                int progressIdx = ScriptureService.GetGlobalIndex(
+                    campaign.LastBook, campaign.LastChapter);
+                if (progressIdx > 0)
+                {
+                    _currentGlobalProgressIndex = progressIdx;
+                }
+            }
+        }
+
+        _bookNames = ScriptureService.GetBookNames();
+        if (_bookNames.Any())
+        {
+            _guessedBook = _bookNames.First();
+            _selectedFilterBook = _bookNames.First();
+            LoadChaptersForBook(_guessedBook);
+        }
+
+        _dotNetRef = DotNetObjectReference.Create(this);
+    }
+
+    private void LoadChaptersForBook(string bookName)
+    {
+        _guessedBookChapters = ScriptureService.GetChapterNumbers(bookName);
+        _guessedChapter = _guessedBookChapters.FirstOrDefault(1);
+    }
+
+    private void SelectMode(GameMode mode)
+    {
+        _selectedMode = mode;
+        _setupError = string.Empty;
+        _stage = GameStage.Setup;
+    }
+
+    private void BackToModes()
+    {
+        StopTimer();
+        _stage = GameStage.ModeSelection;
+    }
+
+    private void PlayAgain()
+    {
+        StopTimer();
+        _stage = GameStage.Setup;
+    }
+
+    private void OnGuessedBookChanged(ChangeEventArgs e)
+    {
+        _guessedBook = e.Value?.ToString() ?? _bookNames.First();
+        LoadChaptersForBook(_guessedBook);
+    }
+
+    private async Task StartSoloGameAsync()
+    {
+        _setupError = string.Empty;
+
+        if (string.IsNullOrWhiteSpace(_playerName))
+        {
+            _setupError = "Please enter a player or team name before starting.";
+            return;
+        }
+
+        if (_selectedMode == GameMode.ChapterQuest)
+        {
+            _questRounds = TriviaService.GenerateChapterQuestRounds(_questionCount, _questDifficulty);
+            _totalRounds = _questRounds.Count;
+        }
+        else
+        {
+            _quizRounds = await TriviaService.GetScriptureQuizQuestionsAsync(
+                userId: _userId,
+                onlyCurrentCampaign: _onlyCurrentCampaign,
+                currentCampaignNumber: _currentCampaignNumber,
+                timeframeFilter: _timeframeFilter,
+                currentGlobalProgressIndex: _currentGlobalProgressIndex,
+                bookName: _selectedFilterBook,
+                maxQuestions: _questionCount);
+
+            _totalRounds = _quizRounds.Count;
+            if (_totalRounds == 0)
+            {
+                _setupError = "No custom questions matched those filters. Try changing the campaign scope or study filter.";
+                return;
+            }
+        }
+
+        _currentIndex = 0;
+        _score = 0;
+        _stage = GameStage.Playing;
+        await BeginRoundAsync();
+    }
+
+    private async Task BeginRoundAsync()
+    {
+        _roundAnswered = false;
+        _cheatWarningTriggered = false;
+        _selectedChoice = string.Empty;
+        _lastRoundPoints = 0;
+        _secondsLeft = 60;
+
+        if (_selectedMode == GameMode.ScriptureQuiz && _currentQuizQuestion != null)
+        {
+            var rawChoices = new[]
+            {
+                _currentQuizQuestion.CorrectAnswer,
+                _currentQuizQuestion.OptionB,
+                _currentQuizQuestion.OptionC,
+                _currentQuizQuestion.OptionD
+            };
+            _currentShuffledChoices = rawChoices.OrderBy(_ => _random.Next()).ToList();
+        }
+
+        if (_dotNetRef != null)
+        {
+            await JS.InvokeVoidAsync("triviaAntiCheat.start", _dotNetRef);
+        }
+
+        StartCountdown();
+    }
+
+    private void StartCountdown()
+    {
+        StopTimer();
+        _timerCts = new CancellationTokenSource();
+        var token = _timerCts.Token;
+
+        _ = Task.Run(async () =>
+        {
+            while (_secondsLeft > 0 && !token.IsCancellationRequested)
+            {
+                await Task.Delay(1000, token);
+                if (token.IsCancellationRequested) break;
+
+                _secondsLeft--;
+                await InvokeAsync(async () =>
+                {
+                    if (_secondsLeft == 0 && !_roundAnswered)
+                    {
+                        await HandleTimeoutAsync();
+                    }
+                    StateHasChanged();
+                });
+            }
+        }, token);
+    }
+
+    private void StopTimer()
+    {
+        if (_timerCts != null)
+        {
+            _timerCts.Cancel();
+            _timerCts.Dispose();
+            _timerCts = null;
+        }
+    }
+
+    // Invoked by JavaScript when the player leaves or hides the active game tab
+    [JSInvokable]
+    public async Task OnScreenLeftCheatDetected()
+    {
+        if (_roundAnswered || _stage != GameStage.Playing) return;
+
+        StopTimer();
+        _roundAnswered = true;
+        _cheatWarningTriggered = true;
+        _lastRoundPoints = 0;
+        _roundFeedbackTitle = "Question Forfeited";
+        _roundFeedbackDetail = GetCorrectAnswerSummary();
+        await InvokeAsync(StateHasChanged);
+    }
+
+    private async Task HandleTimeoutAsync()
+    {
+        await JS.InvokeVoidAsync("triviaAntiCheat.stop");
+        _roundAnswered = true;
+        _lastRoundPoints = 0;
+        _roundFeedbackTitle = "Time's Up!";
+        _roundFeedbackDetail = GetCorrectAnswerSummary();
+    }
+
+    private async Task SubmitChapterQuestGuessAsync()
+    {
+        if (_roundAnswered || _currentQuest == null) return;
+
+        StopTimer();
+        await JS.InvokeVoidAsync("triviaAntiCheat.stop");
+
+        _roundAnswered = true;
+        int guessedIndex = ScriptureService.GetGlobalIndex(_guessedBook, _guessedChapter);
+        int distance = Math.Abs(_currentQuest.TargetGlobalIndex - guessedIndex);
+
+        _lastRoundPoints = TriviaService.CalculateSoloChapterQuestPoints(
+            _currentQuest.TargetGlobalIndex, _guessedBook, _guessedChapter);
+        _score += _lastRoundPoints;
+
+        _roundFeedbackTitle = distance == 0
+            ? "Exact Chapter Match!"
+            : $"{distance} chapter{(distance == 1 ? "" : "s")} away";
+
+        _roundFeedbackDetail = $"Actual passage: {_currentQuest.TargetBook} {_currentQuest.TargetChapter} (Index #{_currentQuest.TargetGlobalIndex}). Your guess: {_guessedBook} {_guessedChapter} (Index #{guessedIndex}).";
+    }
+
+    private async Task SubmitQuizAnswerAsync(string chosenAnswer)
+    {
+        if (_roundAnswered || _currentQuizQuestion == null) return;
+
+        StopTimer();
+        await JS.InvokeVoidAsync("triviaAntiCheat.stop");
+
+        _roundAnswered = true;
+        _selectedChoice = chosenAnswer;
+
+        bool isCorrect = string.Equals(
+            chosenAnswer, _currentQuizQuestion.CorrectAnswer, StringComparison.Ordinal);
+
+        _lastRoundPoints = isCorrect ? 10 : 0;
+        _score += _lastRoundPoints;
+
+        _roundFeedbackTitle = isCorrect ? "Correct!" : "Incorrect";
+        _roundFeedbackDetail = $"Correct answer: {_currentQuizQuestion.CorrectAnswer} ({_currentQuizQuestion.Book} {_currentQuizQuestion.Chapter}).";
+    }
+
+    private string GetCorrectAnswerSummary()
+    {
+        if (_selectedMode == GameMode.ChapterQuest && _currentQuest != null)
+            return $"Actual passage: {_currentQuest.TargetBook} {_currentQuest.TargetChapter}.";
+
+        if (_selectedMode == GameMode.ScriptureQuiz && _currentQuizQuestion != null)
+            return $"Correct answer: {_currentQuizQuestion.CorrectAnswer}.";
+
+        return string.Empty;
+    }
+
+    private async Task NextRoundAsync()
+    {
+        if (_currentIndex + 1 < _totalRounds)
+        {
+            _currentIndex++;
+            await BeginRoundAsync();
+        }
+        else
+        {
+            StopTimer();
+            await JS.InvokeVoidAsync("triviaAntiCheat.stop");
+            await TriviaService.SaveQuizResultAsync(new QuizResult
+            {
+                UserId = _userId,
+                PlayerName = _playerName.Trim(),
+                Mode = _selectedMode,
+                IsGroupGame = false,
+                TotalScore = _score,
+                QuestionsPlayed = _totalRounds
+            });
+            _stage = GameStage.Summary;
+        }
+    }
+
+    private string GetChoiceButtonClass(string choice)
+    {
+        if (!_roundAnswered || _currentQuizQuestion == null)
+            return "btn-outline-dark";
+
+        if (string.Equals(choice, _currentQuizQuestion.CorrectAnswer, StringComparison.Ordinal))
+            return "btn-success text-white";
+
+        if (string.Equals(choice, _selectedChoice, StringComparison.Ordinal))
+            return "btn-danger text-white";
+
+        return "btn-outline-secondary";
+    }
+
+    public async ValueTask DisposeAsync()
+    {
+        StopTimer();
+        try
+        {
+            await JS.InvokeVoidAsync("triviaAntiCheat.dispose");
+        }
+        catch
+        {
+            // Ignore JS interop errors when circuit disconnects
+        }
+        _dotNetRef?.Dispose();
+    }
+}

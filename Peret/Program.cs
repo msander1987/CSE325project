@@ -32,6 +32,7 @@ builder.Services.AddDatabaseDeveloperPageExceptionFilter();
 builder.Services.AddDbContextFactory<ApplicationDbContext>(options =>
     options.UseSqlite(connectionString), ServiceLifetime.Scoped);
 builder.Services.AddScoped<Peret.Services.StudyService>();
+builder.Services.AddScoped<Peret.Services.TriviaService>();
 
 builder.Services.AddIdentityCore<ApplicationUser>(options =>
     {

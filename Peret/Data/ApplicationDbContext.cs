@@ -10,5 +10,7 @@ namespace Peret.Data
         public DbSet<ReadingProgress> ReadingProgress { get; set; }
         public DbSet<StudyNote> StudyNotes { get; set; }
         public DbSet<QuizQuestion> QuizQuestions { get; set; }
+        // Tracks completed trivia games for solo and group sessions
+        public DbSet<QuizResult> QuizResults => Set<QuizResult>();
     }
 }

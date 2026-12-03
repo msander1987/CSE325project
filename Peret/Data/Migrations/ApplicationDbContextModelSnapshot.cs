@@ -16,7 +16,7 @@ partial class ApplicationDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261126202442_AddCampaignStudyTables";
+    public override string LastMigrationId => "20261201193124_AddQuizResults";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -328,6 +328,40 @@ partial class ApplicationDbContextModelSnapshot : ModelSnapshot
                 b.HasKey("Id");
 
                 b.ToTable("QuizQuestions");
+            });
+
+        modelBuilder.Entity("Peret.Models.QuizResult", b =>
+            {
+                b.Property<int>("Id")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("INTEGER");
+
+                b.Property<bool>("IsGroupGame")
+                    .HasColumnType("INTEGER");
+
+                b.Property<int>("Mode")
+                    .HasColumnType("INTEGER");
+
+                b.Property<DateTime>("PlayedAt")
+                    .HasColumnType("TEXT");
+
+                b.Property<string>("PlayerName")
+                    .IsRequired()
+                    .HasMaxLength(60)
+                    .HasColumnType("TEXT");
+
+                b.Property<int>("QuestionsPlayed")
+                    .HasColumnType("INTEGER");
+
+                b.Property<int>("TotalScore")
+                    .HasColumnType("INTEGER");
+
+                b.Property<string>("UserId")
+                    .HasColumnType("TEXT");
+
+                b.HasKey("Id");
+
+                b.ToTable("QuizResults");
             });
 
         modelBuilder.Entity("Peret.Models.ReadingProgress", b =>
