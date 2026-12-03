@@ -165,10 +165,7 @@
                 <span class="fw-bold" style="color: var(--peret-navy);">Score: @_score</span>
             </div>
 
-            <div class="progress mb-4" style="height: 6px;">
-                <div class="progress-bar @(_secondsLeft <= 15 ? "bg-danger" : "bg-warning")"
-                     style="width: @((_secondsLeft / 60.0) * 100)%;"></div>
-            </div>
+            
 
             @if (_cheatWarningTriggered)
             {
