@@ -149,7 +149,6 @@ C:\Users\default.LAPTOP-FJ8CKPDK\Desktop\BYU\CSE 325\CSE325-Project\Repo\CSE325p
 C:\Users\default.LAPTOP-FJ8CKPDK\Desktop\BYU\CSE 325\CSE325-Project\Repo\CSE325project\peret\obj\Release\net11.0\scopedcss\Components\Layout\ReconnectModal.razor.rz.scp.css
 C:\Users\default.LAPTOP-FJ8CKPDK\Desktop\BYU\CSE 325\CSE325-Project\Repo\CSE325project\peret\obj\Release\net11.0\scopedcss\bundle\Peret.styles.css
 C:\Users\default.LAPTOP-FJ8CKPDK\Desktop\BYU\CSE 325\CSE325-Project\Repo\CSE325project\peret\obj\Release\net11.0\scopedcss\projectbundle\Peret.bundle.scp.css
-C:\Users\default.LAPTOP-FJ8CKPDK\Desktop\BYU\CSE 325\CSE325-Project\Repo\CSE325project\peret\obj\Release\net11.0\compressed\trh35mgfco-{0}-rp5l7fcppp-rp5l7fcppp.gz
 C:\Users\default.LAPTOP-FJ8CKPDK\Desktop\BYU\CSE 325\CSE325-Project\Repo\CSE325project\peret\obj\Release\net11.0\compressed\fo0h1njdpl-{0}-1ahsthqiet-1ahsthqiet.gz
 C:\Users\default.LAPTOP-FJ8CKPDK\Desktop\BYU\CSE 325\CSE325-Project\Repo\CSE325project\peret\obj\Release\net11.0\compressed\p6xqgpjz63-{0}-m63nr5e1wm-m63nr5e1wm.gz
 C:\Users\default.LAPTOP-FJ8CKPDK\Desktop\BYU\CSE 325\CSE325-Project\Repo\CSE325project\peret\obj\Release\net11.0\compressed\2vi98qv5vn-{0}-gaqwphjnqn-gaqwphjnqn.gz
@@ -216,3 +215,4 @@ C:\Users\default.LAPTOP-FJ8CKPDK\Desktop\BYU\CSE 325\CSE325-Project\Repo\CSE325p
 C:\Users\default.LAPTOP-FJ8CKPDK\Desktop\BYU\CSE 325\CSE325-Project\Repo\CSE325project\peret\obj\Release\net11.0\Peret.pdb
 C:\Users\default.LAPTOP-FJ8CKPDK\Desktop\BYU\CSE 325\CSE325-Project\Repo\CSE325project\peret\obj\Release\net11.0\Peret.genruntimeconfig.cache
 C:\Users\default.LAPTOP-FJ8CKPDK\Desktop\BYU\CSE 325\CSE325-Project\Repo\CSE325project\peret\obj\Release\net11.0\ref\Peret.dll
+C:\Users\default.LAPTOP-FJ8CKPDK\Desktop\BYU\CSE 325\CSE325-Project\Repo\CSE325project\peret\obj\Release\net11.0\compressed\trh35mgfco-{0}-tkpurbpur1-tkpurbpur1.gz
