@@ -2,7 +2,7 @@
   "version": 2,
   "dgSpecHash": "RDFCAsP053c=",
   "success": true,
-  "projectFilePath": "C:\\Users\\default.LAPTOP-FJ8CKPDK\\Desktop\\BYU\\CSE 325\\CSE325-Project\\Repo\\CSE325project\\Peret\\Peret.csproj",
+  "projectFilePath": "C:\\Users\\default.LAPTOP-FJ8CKPDK\\Desktop\\BYU\\CSE 325\\CSE325-Project\\Repo\\CSE325project\\peret\\Peret.csproj",
   "expectedPackageFiles": [
     "C:\\Users\\default.LAPTOP-FJ8CKPDK\\.nuget\\packages\\humanizer.core\\3.0.10\\humanizer.core.3.0.10.nupkg.sha512",
     "C:\\Users\\default.LAPTOP-FJ8CKPDK\\.nuget\\packages\\microsoft.aspnetcore.app.internal.assets\\11.0.0-rc.3.26522.148\\microsoft.aspnetcore.app.internal.assets.11.0.0-rc.3.26522.148.nupkg.sha512",

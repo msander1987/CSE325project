@@ -1,0 +1,4 @@
+{
+    "appService.defaultWebAppToDeploy": "/subscriptions/cfe3a81c-a731-4457-888d-565691a9b315/resourceGroups/peret/providers/Microsoft.Web/sites/peret-sander",
+    "appService.deploySubpath": "Peret\\bin\\Release\\net11.0\\publish"
+}

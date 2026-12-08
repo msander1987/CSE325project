@@ -1,17 +1,17 @@
 {
   "format": 1,
   "restore": {
-    "C:\\Users\\default.LAPTOP-FJ8CKPDK\\Desktop\\BYU\\CSE 325\\CSE325-Project\\Repo\\CSE325project\\Peret\\Peret.csproj": {}
+    "C:\\Users\\default.LAPTOP-FJ8CKPDK\\Desktop\\BYU\\CSE 325\\CSE325-Project\\Repo\\CSE325project\\peret\\Peret.csproj": {}
   },
   "projects": {
-    "C:\\Users\\default.LAPTOP-FJ8CKPDK\\Desktop\\BYU\\CSE 325\\CSE325-Project\\Repo\\CSE325project\\Peret\\Peret.csproj": {
+    "C:\\Users\\default.LAPTOP-FJ8CKPDK\\Desktop\\BYU\\CSE 325\\CSE325-Project\\Repo\\CSE325project\\peret\\Peret.csproj": {
       "version": "1.0.0",
       "restore": {
-        "projectUniqueName": "C:\\Users\\default.LAPTOP-FJ8CKPDK\\Desktop\\BYU\\CSE 325\\CSE325-Project\\Repo\\CSE325project\\Peret\\Peret.csproj",
+        "projectUniqueName": "C:\\Users\\default.LAPTOP-FJ8CKPDK\\Desktop\\BYU\\CSE 325\\CSE325-Project\\Repo\\CSE325project\\peret\\Peret.csproj",
         "projectName": "Peret",
-        "projectPath": "C:\\Users\\default.LAPTOP-FJ8CKPDK\\Desktop\\BYU\\CSE 325\\CSE325-Project\\Repo\\CSE325project\\Peret\\Peret.csproj",
+        "projectPath": "C:\\Users\\default.LAPTOP-FJ8CKPDK\\Desktop\\BYU\\CSE 325\\CSE325-Project\\Repo\\CSE325project\\peret\\Peret.csproj",
         "packagesPath": "C:\\Users\\default.LAPTOP-FJ8CKPDK\\.nuget\\packages\\",
-        "outputPath": "C:\\Users\\default.LAPTOP-FJ8CKPDK\\Desktop\\BYU\\CSE 325\\CSE325-Project\\Repo\\CSE325project\\Peret\\obj\\",
+        "outputPath": "C:\\Users\\default.LAPTOP-FJ8CKPDK\\Desktop\\BYU\\CSE 325\\CSE325-Project\\Repo\\CSE325project\\peret\\obj\\",
         "projectStyle": "PackageReference",
         "fallbackFolders": [
           "C:\\Program Files (x86)\\Microsoft Visual Studio\\Shared\\NuGetPackages"
