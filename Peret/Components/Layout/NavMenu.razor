@@ -5,60 +5,66 @@
     <div class="container d-flex align-items-center">
         <a class="navbar-brand" href="" @onclick="CloseNavMenu">Peret</a>
 
-        <button class="navbar-toggler" type="button" @onclick="ToggleNavMenu"
-                aria-controls="peretNav" aria-expanded="@isNavOpen" aria-label="Toggle navigation">
-            <span class="navbar-toggler-icon"></span>
-        </button>
+        <button
+            class="navbar-toggler"
+            type="button"
+            onclick="document.getElementById('peretNav').classList.toggle('show')"
+            aria-controls="peretNav"
+            aria-expanded="false"
+            aria-label="Toggle navigation"
+            >
+                <span class="navbar-toggler-icon"></span>
+            </button>
 
-        <div class="collapse navbar-collapse @(isNavOpen ? "show" : "")" id="peretNav">
-            <ul class="navbar-nav me-auto mb-2 mb-lg-0 align-items-lg-center gap-1">
-                <li class="nav-item">
-                    <NavLink class="nav-link" href="" Match="NavLinkMatch.All" @onclick="CloseNavMenu">Home</NavLink>
-                </li>
-                <li class="nav-item">
-                    <NavLink class="nav-link" href="read" @onclick="CloseNavMenu">Read</NavLink>
-                </li>
-                <li class="nav-item">
-                    <NavLink class="nav-link" href="trivia" @onclick="CloseNavMenu">Trivia</NavLink>
-                </li>
-                <AuthorizeView>
-                    <Authorized>
-                        <li class="nav-item">
-                            <NavLink class="nav-link" href="dashboard" @onclick="CloseNavMenu">My Progress</NavLink>
-                        </li>
-                    </Authorized>
-                </AuthorizeView>
-            </ul>
+            <div class="collapse navbar-collapse @(isNavOpen ? "show" : "")" id="peretNav">
+                <ul class="navbar-nav me-auto mb-2 mb-lg-0 align-items-lg-center gap-1">
+                    <li class="nav-item">
+                        <NavLink class="nav-link" href="" Match="NavLinkMatch.All" @onclick="CloseNavMenu">Home</NavLink>
+                    </li>
+                    <li class="nav-item">
+                        <NavLink class="nav-link" href="read" @onclick="CloseNavMenu">Read</NavLink>
+                    </li>
+                    <li class="nav-item">
+                        <NavLink class="nav-link" href="trivia" @onclick="CloseNavMenu">Trivia</NavLink>
+                    </li>
+                    <AuthorizeView>
+                        <Authorized>
+                            <li class="nav-item">
+                                <NavLink class="nav-link" href="progress" @onclick="CloseNavMenu">My Progress</NavLink>
+                            </li>
+                        </Authorized>
+                    </AuthorizeView>
+                </ul>
 
-            <ul class="navbar-nav ms-auto align-items-lg-center gap-2">
-                <AuthorizeView>
-                    <Authorized>
-                        <li class="nav-item">
-                            <NavLink class="nav-link" href="Account/Manage" @onclick="CloseNavMenu">
-                                @context.User.Identity?.Name
-                            </NavLink>
-                        </li>
-                        <li class="nav-item">
-                            <form action="Account/Logout" method="post" class="d-flex align-items-center m-0">
-                                <AntiforgeryToken />
-                                <input type="hidden" name="ReturnUrl" value="@currentUrl" />
-                                <button type="submit" class="btn btn-sm btn-peret-primary">Logout</button>
-                            </form>
-                        </li>
-                    </Authorized>
-                    <NotAuthorized>
-                        <li class="nav-item">
-                            <NavLink class="nav-link" href="Account/Register" @onclick="CloseNavMenu">Register</NavLink>
-                        </li>
-                        <li class="nav-item">
-                            <NavLink class="btn btn-sm btn-peret-primary" href="Account/Login" @onclick="CloseNavMenu">Login</NavLink>
-                        </li>
-                    </NotAuthorized>
-                </AuthorizeView>
-            </ul>
+                <ul class="navbar-nav ms-auto align-items-lg-center gap-2">
+                    <AuthorizeView>
+                        <Authorized>
+                            <li class="nav-item">
+                                <NavLink class="nav-link" href="Account/Manage" @onclick="CloseNavMenu">
+                                    @context.User.Identity?.Name
+                                </NavLink>
+                            </li>
+                            <li class="nav-item">
+                                <form action="Account/Logout" method="post" class="d-flex align-items-center m-0">
+                                    <AntiforgeryToken/>
+                                    <input type="hidden" name="ReturnUrl" value="@currentUrl"/>
+                                    <button type="submit" class="btn btn-sm btn-peret-primary">Logout</button>
+                                </form>
+                            </li>
+                        </Authorized>
+                        <NotAuthorized>
+                            <li class="nav-item">
+                                <NavLink class="nav-link" href="Account/Register" @onclick="CloseNavMenu">Register</NavLink>
+                            </li>
+                            <li class="nav-item">
+                                <NavLink class="btn btn-sm btn-peret-primary" href="Account/Login" @onclick="CloseNavMenu">Login</NavLink>
+                            </li>
+                        </NotAuthorized>
+                    </AuthorizeView>
+                </ul>
+            </div>
         </div>
-    </div>
-</nav>
+    </nav>
 
 @code {
     private string? currentUrl;

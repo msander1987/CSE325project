@@ -14,7 +14,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("Peret")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Release")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+9744b3156d8313e883186d5bcf50affd307b68e9")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+4bf331b4f4ef39780acdfc4f7790579692150b2a")]
 [assembly: System.Reflection.AssemblyProductAttribute("Peret")]
 [assembly: System.Reflection.AssemblyTitleAttribute("Peret")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]
